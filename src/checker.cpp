@@ -65,7 +65,7 @@ int checkIncludes(const string& folderPath,
     vector<IncludeInfo> allowed;
     vector<string> unrecognized;
     if (!readAllowedList(allowedFilePath, allowed, unrecognized)) {
-        err << "Ошибка: не удалось открыть файл со списком разрешённых includes: "
+        err << "Ошибка: не удалось открыть файл со списком разрешённых includes (или прочитать его): "
             << allowedFilePath << endl;
         return AllowedFileError;
     }
@@ -95,7 +95,9 @@ int checkIncludes(const string& folderPath,
             }
             for (const IncludeInfo& inc : forbidden) {
                 out << "  " << inc.line << ": ";
-                if (inc.isSystem) {
+                if (inc.isMacro) {
+                    out << inc.name << endl;
+                } else if (inc.isSystem) {
                     out << "<" << inc.name << ">" << endl;
                 } else {
                     out << "\"" << inc.name << "\"" << endl;

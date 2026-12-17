@@ -150,6 +150,15 @@ TEST_F(CheckIncludesTest, AllowedMacroInclude) {
     EXPECT_EQ(run(), Success);
 }
 
+TEST_F(CheckIncludesTest, ForbiddenMacroIncludePrintedWithoutQuotes) {
+    writeFile(dir / "allowed.txt", "<vector>\n");
+    writeFile(dir / "a.cpp", "#include MY_HEADER\n");
+
+    EXPECT_EQ(run(), ForbiddenIncludes);
+    EXPECT_TRUE(contains(out.str(), "1: MY_HEADER"));
+    EXPECT_FALSE(contains(out.str(), "\"MY_HEADER\""));
+}
+
 TEST_F(CheckIncludesTest, CommentedIncludeIsNotForbidden) {
     writeFile(dir / "allowed.txt", "<vector>\n");
     writeFile(dir / "a.cpp", "#include <vector>\n// #include <map>\n");

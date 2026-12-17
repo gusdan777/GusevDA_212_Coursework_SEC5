@@ -71,6 +71,33 @@ bool isMacroName(const string& name) {
     return true;
 }
 
+string trim(const string& s) {
+    size_t begin = 0;
+    while (begin < s.size() && (s[begin] == ' ' || s[begin] == '\t' || s[begin] == '\r')) {
+        begin++;
+    }
+
+    size_t end = s.size();
+    while (end > begin && (s[end - 1] == ' ' || s[end - 1] == '\t' || s[end - 1] == '\r')) {
+        end--;
+    }
+
+    return s.substr(begin, end - begin);
+}
+
+bool isGoodName(const string& s) {
+    if (s.empty()) {
+        return false;
+    }
+    for (char c : s) {
+        if (!(isalnum((unsigned char)c) || c == '_' || c == '.' ||
+              c == '/' || c == '+' || c == '-')) {
+            return false;
+        }
+    }
+    return true;
+}
+
 bool parseIncludeLine(const string& line, IncludeInfo& result) {
     size_t pos = 0;
     skipSpaces(line, pos);
@@ -130,7 +157,12 @@ bool parseIncludeLine(const string& line, IncludeInfo& result) {
         return false;
     }
 
-    result.name = line.substr(pos, end - pos);
+    string name = trim(line.substr(pos, end - pos));
+    if (!isGoodName(name)) {
+        return false;
+    }
+
+    result.name = name;
     return true;
 }
 
@@ -179,6 +211,10 @@ vector<IncludeInfo> findIncludesInFile(const string& filePath) {
             info.line = startLine;
             includes.push_back(info);
         }
+    }
+
+    if (file.bad()) {
+        throw runtime_error("Ошибка чтения файла исходного кода: " + filePath);
     }
 
     return includes;

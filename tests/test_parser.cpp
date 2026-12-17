@@ -118,6 +118,23 @@ TEST(ParseIncludeLine, BrokenInclude) {
     EXPECT_FALSE(parseIncludeLine("#include 123abc", info));
 }
 
+TEST(ParseIncludeLine, EmptyName) {
+    IncludeInfo info{};
+    EXPECT_FALSE(parseIncludeLine("#include <>", info));
+    EXPECT_FALSE(parseIncludeLine("#include \"\"", info));
+}
+
+TEST(ParseIncludeLine, SpacesInsideBracketsAreTrimmed) {
+    IncludeInfo info{};
+    ASSERT_TRUE(parseIncludeLine("#include < vector >", info));
+    EXPECT_EQ(info.name, "vector");
+}
+
+TEST(ParseIncludeLine, SpaceInsideName) {
+    IncludeInfo info{};
+    EXPECT_FALSE(parseIncludeLine("#include <foo bar>", info));
+}
+
 class FindIncludesInFileTest : public TempDirTest {};
 
 TEST_F(FindIncludesInFileTest, FindsAllIncludesWithLineNumbers) {

@@ -1,6 +1,5 @@
 #include "allowed_list.hpp"
 
-#include <cctype>
 #include <filesystem>
 #include <fstream>
 
@@ -8,33 +7,6 @@
 
 using namespace std;
 namespace fs = std::filesystem;
-
-static string trim(const string& s) {
-    size_t begin = 0;
-    while (begin < s.size() && (s[begin] == ' ' || s[begin] == '\t' || s[begin] == '\r')) {
-        begin++;
-    }
-
-    size_t end = s.size();
-    while (end > begin && (s[end - 1] == ' ' || s[end - 1] == '\t' || s[end - 1] == '\r')) {
-        end--;
-    }
-
-    return s.substr(begin, end - begin);
-}
-
-static bool isGoodName(const string& s) {
-    if (s.empty()) {
-        return false;
-    }
-    for (char c : s) {
-        if (!(isalnum((unsigned char)c) || c == '_' || c == '.' ||
-              c == '/' || c == '+' || c == '-')) {
-            return false;
-        }
-    }
-    return true;
-}
 
 static bool parseAllowedLine(const string& rawLine, IncludeInfo& result) {
     string line = trim(rawLine);
@@ -95,6 +67,10 @@ bool readAllowedList(
         } else {
             unrecognized.push_back(trim(line));
         }
+    }
+
+    if (file.bad()) {
+        return false;
     }
 
     return true;
