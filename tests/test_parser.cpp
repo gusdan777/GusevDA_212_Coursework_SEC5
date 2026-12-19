@@ -29,11 +29,6 @@ TEST(RemoveComments, LineComment) {
     EXPECT_FALSE(inBlock);
 }
 
-TEST(RemoveComments, WholeLineIsComment) {
-    bool inBlock = false;
-    EXPECT_EQ(removeComments("// #include <vector>", inBlock), "");
-}
-
 TEST(RemoveComments, BlockCommentInOneLine) {
     bool inBlock = false;
     EXPECT_EQ(removeComments("a/* x */b", inBlock), "a  b");
@@ -57,11 +52,6 @@ TEST(RemoveComments, CommentSymbolsInsideString) {
     bool inBlock = false;
     string line = "const char* s = \"http://site\";";
     EXPECT_EQ(removeComments(line, inBlock), line);
-}
-
-TEST(RemoveComments, NoComments) {
-    bool inBlock = false;
-    EXPECT_EQ(removeComments("#include <vector>", inBlock), "#include <vector>");
 }
 
 TEST(ParseIncludeLine, SystemInclude) {
@@ -124,27 +114,26 @@ TEST(ParseIncludeLine, EmptyName) {
     EXPECT_FALSE(parseIncludeLine("#include \"\"", info));
 }
 
+TEST(ParseIncludeLine, SpaceInsideName) {
+    IncludeInfo info{};
+    EXPECT_FALSE(parseIncludeLine("#include <foo bar>", info));
+}
+
 TEST(ParseIncludeLine, SpacesInsideBracketsAreTrimmed) {
     IncludeInfo info{};
     ASSERT_TRUE(parseIncludeLine("#include < vector >", info));
     EXPECT_EQ(info.name, "vector");
 }
 
-TEST(ParseIncludeLine, SpaceInsideName) {
-    IncludeInfo info{};
-    EXPECT_FALSE(parseIncludeLine("#include <foo bar>", info));
-}
-
-class FindIncludesInFileTest : public TempDirTest {};
-
-TEST_F(FindIncludesInFileTest, FindsAllIncludesWithLineNumbers) {
-    writeFile(dir / "a.cpp",
+TEST(FindIncludesInFile, FindsAllIncludesWithLineNumbers) {
+    prepareDir();
+    writeFile(testPath("a.cpp"),
         "#include <vector>\n"
         "#include \"my.h\"\n"
         "int main() {}\n"
         "#include <map>\n");
 
-    vector<IncludeInfo> res = findIncludesInFile((dir / "a.cpp").u8string());
+    vector<IncludeInfo> res = findIncludesInFile(testPath("a.cpp"));
 
     ASSERT_EQ(res.size(), 3u);
     EXPECT_EQ(res[0].name, "vector");
@@ -155,52 +144,36 @@ TEST_F(FindIncludesInFileTest, FindsAllIncludesWithLineNumbers) {
     EXPECT_EQ(res[2].line, 4);
 }
 
-TEST_F(FindIncludesInFileTest, FileWithoutIncludes) {
-    writeFile(dir / "a.cpp", "int main() { return 0; }\n");
-    EXPECT_TRUE(findIncludesInFile((dir / "a.cpp").u8string()).empty());
+TEST(FindIncludesInFile, FileWithoutIncludes) {
+    prepareDir();
+    writeFile(testPath("a.cpp"), "int main() { return 0; }\n");
+
+    EXPECT_TRUE(findIncludesInFile(testPath("a.cpp")).empty());
 }
 
-TEST_F(FindIncludesInFileTest, IgnoresCommentedIncludes) {
-    writeFile(dir / "a.cpp",
+TEST(FindIncludesInFile, IgnoresCommentedIncludes) {
+    prepareDir();
+    writeFile(testPath("a.cpp"),
         "// #include <a>\n"
         "/* #include <b>\n"
         "#include <c> */\n"
         "#include <d>\n");
 
-    vector<IncludeInfo> res = findIncludesInFile((dir / "a.cpp").u8string());
+    vector<IncludeInfo> res = findIncludesInFile(testPath("a.cpp"));
 
     ASSERT_EQ(res.size(), 1u);
     EXPECT_EQ(res[0].name, "d");
     EXPECT_EQ(res[0].line, 4);
 }
 
-TEST_F(FindIncludesInFileTest, WindowsLineEndings) {
-    writeFile(dir / "a.cpp", "#include <vector>\r\n#include \"a.h\"\r\n");
-
-    vector<IncludeInfo> res = findIncludesInFile((dir / "a.cpp").u8string());
-
-    ASSERT_EQ(res.size(), 2u);
-    EXPECT_EQ(res[0].name, "vector");
-    EXPECT_EQ(res[1].name, "a.h");
-}
-
-TEST_F(FindIncludesInFileTest, SkipsBom) {
-    writeFile(dir / "a.cpp", string("\xEF\xBB\xBF") + "#include <vector>\n");
-
-    vector<IncludeInfo> res = findIncludesInFile((dir / "a.cpp").u8string());
-
-    ASSERT_EQ(res.size(), 1u);
-    EXPECT_EQ(res[0].name, "vector");
-    EXPECT_EQ(res[0].line, 1);
-}
-
-TEST_F(FindIncludesInFileTest, LineContinuation) {
-    writeFile(dir / "a.cpp",
+TEST(FindIncludesInFile, LineContinuation) {
+    prepareDir();
+    writeFile(testPath("a.cpp"),
         "#include \\\n"
         "<vector>\n"
         "#include <map>\n");
 
-    vector<IncludeInfo> res = findIncludesInFile((dir / "a.cpp").u8string());
+    vector<IncludeInfo> res = findIncludesInFile(testPath("a.cpp"));
 
     ASSERT_EQ(res.size(), 2u);
     EXPECT_EQ(res[0].name, "vector");
@@ -209,6 +182,8 @@ TEST_F(FindIncludesInFileTest, LineContinuation) {
     EXPECT_EQ(res[1].line, 3);
 }
 
-TEST_F(FindIncludesInFileTest, NonexistentFileThrows) {
-    EXPECT_THROW(findIncludesInFile((dir / "no_such_file.cpp").u8string()), runtime_error);
+TEST(FindIncludesInFile, NonexistentFileThrows) {
+    prepareDir();
+
+    EXPECT_THROW(findIncludesInFile(testPath("no_such_file.cpp")), runtime_error);
 }

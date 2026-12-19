@@ -45,18 +45,9 @@ bool readAllowedList(
     }
 
     string line;
-    bool firstLine = true;
     bool inBlockComment = false;
 
     while (getline(file, line)) {
-        if (firstLine && line.size() >= 3 &&
-            (unsigned char)line[0] == 0xEF &&
-            (unsigned char)line[1] == 0xBB &&
-            (unsigned char)line[2] == 0xBF) {
-            line = line.substr(3);
-        }
-        firstLine = false;
-
         line = removeComments(line, inBlockComment);
         if (trim(line).empty()) {
             continue;

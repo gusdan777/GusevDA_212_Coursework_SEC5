@@ -73,12 +73,12 @@ bool isMacroName(const string& name) {
 
 string trim(const string& s) {
     size_t begin = 0;
-    while (begin < s.size() && (s[begin] == ' ' || s[begin] == '\t' || s[begin] == '\r')) {
+    while (begin < s.size() && (s[begin] == ' ' || s[begin] == '\t')) {
         begin++;
     }
 
     size_t end = s.size();
-    while (end > begin && (s[end - 1] == ' ' || s[end - 1] == '\t' || s[end - 1] == '\r')) {
+    while (end > begin && (s[end - 1] == ' ' || s[end - 1] == '\t')) {
         end--;
     }
 
@@ -138,7 +138,7 @@ bool parseIncludeLine(const string& line, IncludeInfo& result) {
         closing = '"';
     } else {
         string macro = line.substr(pos);
-        size_t end = macro.find_first_of(" \t\r");
+        size_t end = macro.find_first_of(" \t");
         if (end != string::npos) {
             macro.resize(end);
         }
@@ -182,20 +182,7 @@ vector<IncludeInfo> findIncludesInFile(const string& filePath) {
         lineNumber++;
         int startLine = lineNumber;
 
-        if (lineNumber == 1 && line.size() >= 3 &&
-            (unsigned char)line[0] == 0xEF &&
-            (unsigned char)line[1] == 0xBB &&
-            (unsigned char)line[2] == 0xBF) {
-            line = line.substr(3);
-        }
-
-        while (true) {
-            if (!line.empty() && line.back() == '\r') {
-                line.pop_back();
-            }
-            if (line.empty() || line.back() != '\\') {
-                break;
-            }
+        while (!line.empty() && line.back() == '\\') {
             line.pop_back();
             string next;
             if (!getline(file, next)) {
