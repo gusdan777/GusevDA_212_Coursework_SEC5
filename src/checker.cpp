@@ -32,7 +32,7 @@ vector<string> findCppFiles(const string& folderPath) {
     return files;
 }
 
-static bool isAllowed(const IncludeInfo& include, const vector<IncludeInfo>& allowed) {
+bool isAllowed(const IncludeInfo& include, const vector<IncludeInfo>& allowed) {
     for (const IncludeInfo& a : allowed) {
         if (a.name == include.name &&
             a.isSystem == include.isSystem &&
@@ -43,9 +43,7 @@ static bool isAllowed(const IncludeInfo& include, const vector<IncludeInfo>& all
     return false;
 }
 
-vector<IncludeInfo> findForbiddenIncludes(
-    const vector<IncludeInfo>& includes,
-    const vector<IncludeInfo>& allowed) {
+vector<IncludeInfo> findForbiddenIncludes(const vector<IncludeInfo>& includes, const vector<IncludeInfo>& allowed) {
     vector<IncludeInfo> forbidden;
     forbidden.reserve(includes.size());
 
@@ -58,10 +56,7 @@ vector<IncludeInfo> findForbiddenIncludes(
     return forbidden;
 }
 
-int checkIncludes(const string& folderPath,
-                  const string& allowedFilePath,
-                  ostream& out,
-                  ostream& err) {
+int checkIncludes(const string& folderPath, const string& allowedFilePath, ostream& out, ostream& err) {
     vector<IncludeInfo> allowed;
     vector<string> unrecognized;
     if (!readAllowedList(allowedFilePath, allowed, unrecognized)) {

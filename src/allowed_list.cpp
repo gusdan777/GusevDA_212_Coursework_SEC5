@@ -8,7 +8,7 @@
 using namespace std;
 namespace fs = std::filesystem;
 
-static bool parseAllowedLine(const string& rawLine, IncludeInfo& result) {
+bool parseAllowedLine(const string& rawLine, IncludeInfo& result) {
     string line = trim(rawLine);
 
     if (line.empty()) {
@@ -21,8 +21,7 @@ static bool parseAllowedLine(const string& rawLine, IncludeInfo& result) {
         return true;
     }
 
-    if (line.size() >= 2 &&
-        ((line[0] == '<' && line.back() == '>') ||
+    if (line.size() >= 2 && ((line[0] == '<' && line.back() == '>') ||
          (line[0] == '"' && line.back() == '"'))) {
         string name = trim(line.substr(1, line.size() - 2));
         if (!isGoodName(name)) {
@@ -35,10 +34,7 @@ static bool parseAllowedLine(const string& rawLine, IncludeInfo& result) {
     return false;
 }
 
-bool readAllowedList(
-    const string& filePath,
-    vector<IncludeInfo>& allowed,
-    vector<string>& unrecognized) {
+bool readAllowedList(const string& filePath, vector<IncludeInfo>& allowed, vector<string>& unrecognized) {
     ifstream file(fs::u8path(filePath));
     if (!file.is_open()) {
         return false;

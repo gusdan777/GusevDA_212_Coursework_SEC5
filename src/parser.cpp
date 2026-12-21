@@ -52,7 +52,7 @@ string removeComments(const string& line, bool& inBlockComment) {
     return result;
 }
 
-static void skipSpaces(const string& s, int& pos) {
+void skipSpaces(const string& s, int& pos) {
     while (pos < s.size() && (s[pos] == ' ' || s[pos] == '\t')) {
         pos++;
     }
