@@ -10,7 +10,7 @@ namespace fs = std::filesystem;
 
 string removeComments(const string& line, bool& inBlockComment) {
     string result;
-    size_t i = 0;
+    int i = 0;
     bool inString = false;
 
     while (i < line.size()) {
@@ -52,7 +52,7 @@ string removeComments(const string& line, bool& inBlockComment) {
     return result;
 }
 
-static void skipSpaces(const string& s, size_t& pos) {
+static void skipSpaces(const string& s, int& pos) {
     while (pos < s.size() && (s[pos] == ' ' || s[pos] == '\t')) {
         pos++;
     }
@@ -63,7 +63,7 @@ bool isMacroName(const string& name) {
         !(isalpha((unsigned char)name[0]) || name[0] == '_')) {
         return false;
     }
-    for (size_t i = 1; i < name.size(); ++i) {
+    for (int i = 1; i < name.size(); ++i) {
         if (!(isalnum((unsigned char)name[i]) || name[i] == '_')) {
             return false;
         }
@@ -72,12 +72,12 @@ bool isMacroName(const string& name) {
 }
 
 string trim(const string& s) {
-    size_t begin = 0;
+    int begin = 0;
     while (begin < s.size() && (s[begin] == ' ' || s[begin] == '\t')) {
         begin++;
     }
 
-    size_t end = s.size();
+    int end = s.size();
     while (end > begin && (s[end - 1] == ' ' || s[end - 1] == '\t')) {
         end--;
     }
@@ -99,7 +99,7 @@ bool isGoodName(const string& s) {
 }
 
 bool parseIncludeLine(const string& line, IncludeInfo& result) {
-    size_t pos = 0;
+    int pos = 0;
     skipSpaces(line, pos);
 
     if (pos >= line.size() || line[pos] != '#') {
