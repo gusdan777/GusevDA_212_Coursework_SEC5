@@ -8,7 +8,7 @@
 using namespace std;
 namespace fs = std::filesystem;
 
-string removeComments(const string& line, bool& inBlockComment) {
+string removeComments(string line, bool& inBlockComment) {
     string result;
     int i = 0;
     bool inString = false;
@@ -52,13 +52,13 @@ string removeComments(const string& line, bool& inBlockComment) {
     return result;
 }
 
-void skipSpaces(const string& s, int& pos) {
+void skipSpaces(string s, int& pos) {
     while (pos < s.size() && (s[pos] == ' ' || s[pos] == '\t')) {
         pos++;
     }
 }
 
-bool isMacroName(const string& name) {
+bool isMacroName(string name) {
     if (name.empty() ||
         !(isalpha((unsigned char)name[0]) || name[0] == '_')) {
         return false;
@@ -71,7 +71,7 @@ bool isMacroName(const string& name) {
     return true;
 }
 
-string trim(const string& s) {
+string trim(string s) {
     int begin = 0;
     while (begin < s.size() && (s[begin] == ' ' || s[begin] == '\t')) {
         begin++;
@@ -85,7 +85,7 @@ string trim(const string& s) {
     return s.substr(begin, end - begin);
 }
 
-bool isGoodName(const string& s) {
+bool isGoodName(string s) {
     if (s.empty()) {
         return false;
     }
@@ -98,7 +98,7 @@ bool isGoodName(const string& s) {
     return true;
 }
 
-bool parseIncludeLine(const string& line, IncludeInfo& result) {
+bool parseIncludeLine(string line, IncludeInfo& result) {
     int pos = 0;
     skipSpaces(line, pos);
 
@@ -166,7 +166,7 @@ bool parseIncludeLine(const string& line, IncludeInfo& result) {
     return true;
 }
 
-vector<IncludeInfo> findIncludesInFile(const string& filePath) {
+vector<IncludeInfo> findIncludesInFile(string filePath) {
     vector<IncludeInfo> includes;
 
     ifstream file(fs::u8path(filePath));
