@@ -10,7 +10,7 @@
 
 using namespace std;
 
-static bool contains(const string& text, const string& part) {
+bool contains(string text, string part) {
     return text.find(part) != string::npos;
 }
 
