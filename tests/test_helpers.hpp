@@ -11,11 +11,11 @@ inline void prepareDir() {
     std::filesystem::create_directories(TEST_DIR);
 }
 
-inline std::string testPath(std::string name) {
+inline std::string testPath(const std::string& name) {
     return TEST_DIR + "/" + name;
 }
 
-inline void writeFile(std::string path, std::string text) {
+inline void writeFile(const std::string& path, const std::string& text) {
     std::filesystem::path p = std::filesystem::u8path(path);
     std::filesystem::create_directories(p.parent_path());
     std::ofstream out(p);

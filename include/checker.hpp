@@ -14,13 +14,13 @@ enum ExitCode {
     SourceFileError = 4
 };
 
-int checkIncludes(std::string folderPath,
-                  std::string allowedFilePath,
+int checkIncludes(const std::string& folderPath,
+                  const std::string& allowedFilePath,
                   std::ostream& out,
                   std::ostream& err);
 
-std::vector<std::string> findCppFiles(std::string folderPath);
+std::vector<std::string> findCppFiles(const std::string& folderPath);
 
 std::vector<IncludeInfo> findForbiddenIncludes(
-    std::vector<IncludeInfo> includes,
-    std::vector<IncludeInfo> allowed);
+    const std::vector<IncludeInfo>& includes,
+    const std::vector<IncludeInfo>& allowed);

@@ -6,6 +6,6 @@
 #include "include_types.hpp"
 
 bool readAllowedList(
-    std::string filePath,
+    const std::string& filePath,
     std::vector<IncludeInfo>& allowed,
     std::vector<std::string>& unrecognized);

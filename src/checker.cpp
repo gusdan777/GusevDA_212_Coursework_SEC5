@@ -12,7 +12,7 @@
 using namespace std;
 namespace fs = std::filesystem;
 
-vector<string> findCppFiles(string folderPath) {
+vector<string> findCppFiles(const string& folderPath) {
     vector<string> files;
 
     fs::path root = fs::u8path(folderPath);
@@ -32,8 +32,8 @@ vector<string> findCppFiles(string folderPath) {
     return files;
 }
 
-bool isAllowed(IncludeInfo include, vector<IncludeInfo> allowed) {
-    for (IncludeInfo a : allowed) {
+bool isAllowed(const IncludeInfo& include, const vector<IncludeInfo>& allowed) {
+    for (const IncludeInfo& a : allowed) {
         if (a.name == include.name &&
             a.isSystem == include.isSystem &&
             a.isMacro == include.isMacro) {
@@ -43,11 +43,11 @@ bool isAllowed(IncludeInfo include, vector<IncludeInfo> allowed) {
     return false;
 }
 
-vector<IncludeInfo> findForbiddenIncludes(vector<IncludeInfo> includes, vector<IncludeInfo> allowed) {
+vector<IncludeInfo> findForbiddenIncludes(const vector<IncludeInfo>& includes, const vector<IncludeInfo>& allowed) {
     vector<IncludeInfo> forbidden;
     forbidden.reserve(includes.size());
 
-    for (IncludeInfo inc : includes) {
+    for (const IncludeInfo& inc : includes) {
         if (!isAllowed(inc, allowed)) {
             forbidden.push_back(inc);
         }
@@ -56,7 +56,7 @@ vector<IncludeInfo> findForbiddenIncludes(vector<IncludeInfo> includes, vector<I
     return forbidden;
 }
 
-int checkIncludes(string folderPath, string allowedFilePath, ostream& out, ostream& err) {
+int checkIncludes(const string& folderPath, const string& allowedFilePath, ostream& out, ostream& err) {
     vector<IncludeInfo> allowed;
     vector<string> unrecognized;
     if (!readAllowedList(allowedFilePath, allowed, unrecognized)) {
@@ -66,7 +66,7 @@ int checkIncludes(string folderPath, string allowedFilePath, ostream& out, ostre
     }
     if (!unrecognized.empty()) {
         err << "Предупреждение: не распознаны записи в списке разрешённых includes:" << endl;
-        for (string line : unrecognized) {
+        for (const string& line : unrecognized) {
             err << "  " << line << endl;
         }
     }
@@ -80,7 +80,7 @@ int checkIncludes(string folderPath, string allowedFilePath, ostream& out, ostre
 
         int forbiddenCount = 0;
 
-        for (string f : files) {
+        for (const string& f : files) {
             vector<IncludeInfo> includes = findIncludesInFile(f);
             vector<IncludeInfo> forbidden = findForbiddenIncludes(includes, allowed);
 
@@ -88,7 +88,7 @@ int checkIncludes(string folderPath, string allowedFilePath, ostream& out, ostre
                 out << "Предупреждение: в файле \"" << f
                     << "\" найдены запрещённые include:" << endl;
             }
-            for (IncludeInfo inc : forbidden) {
+            for (const IncludeInfo& inc : forbidden) {
                 out << "  " << inc.line << ": ";
                 if (inc.isMacro) {
                     out << inc.name << endl;
